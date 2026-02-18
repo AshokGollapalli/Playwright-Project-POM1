@@ -1,0 +1,52 @@
+
+const {test, expect} = require('@playwright/test');
+class CartPage{
+
+    constructor(page){
+        this.page = page;
+       // this.ItemPresent = page.locator("h3:has-text('"+productName+"')");
+        this.checkoutButton = page.locator(".btn.btn-primary").nth(2);
+        this.paymentTitle = page.locator(".payment__title").nth(0);
+        this.CreditcardIcon = page.locator(".icon.icon-credit-card");
+        this.countryInput = page.locator("[placeholder='Select Country']");
+        this.dropdownOptions = page.locator(".ta-results");
+        this.placeOrderButton = page.locator(".btnn");
+    }
+
+    async VerifyItemCart(productName){
+        const bool = await this.page.locator("h3:has-text('"+productName+"')").isVisible();
+        expect(bool).toBeTruthy();
+        await this.checkoutButton.click();
+        
+        //verify checkout page
+        await this.paymentTitle.waitFor();
+    }
+    async PlaceOrder(){
+        //Verify creadit card is selected by default
+         expect(this.CreditcardIcon.first().isEnabled()).toBeTruthy();
+         //this.page.locator("label[type= 'text']").allTextContents().then( console.log);
+        
+        //fill country as india
+        await this.countryInput.pressSequentially("ind",{delay:100});
+        //await page.locator("input[placeholder='Select Country']").selectOption(' India');
+        
+        const dropdownOptions = await this.dropdownOptions;
+        await dropdownOptions.waitFor();
+        
+        const dropdownCount = await dropdownOptions.locator("button").count();
+        //select india from the list
+        for (let j= 0; j < dropdownCount; j++) {
+        
+            const text = await dropdownOptions.locator("button").nth(j).textContent();
+            if (text === " India") {
+                await dropdownOptions.locator("button").nth(j).click();
+                 console.log("Selected country is "+ text);
+                break;          
+            }
+        
+        }
+        //place the order
+        await this.placeOrderButton.click();
+    }
+}
+module.exports = {CartPage};
